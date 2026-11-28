@@ -7,6 +7,7 @@ import { useQuizzes } from '../lib/useQuizzes';
 
 export function Navbar() {
   const { pathname, navigate, session, logout } = useApp();
+  const isAdminUser = session?.role === 'admin';
   const { openQuiz } = useQuizzes();
   const quizDot = Boolean(openQuiz) && session?.role !== 'admin';
   const dot = quizDot ? (
@@ -110,18 +111,20 @@ export function Navbar() {
           >
             Profile
           </a>
-          <a
-            href="/admin"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNav('/admin');
-            }}
-            className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:text-(color:--c-ink) py-1 ${
-              isAdmin ? 'text-(color:--c-ink) underline decoration-(color:--c-accent) decoration-2 underline-offset-8' : 'text-(color:--c-muted)'
-            }`}
-          >
-            Admin
-          </a>
+          {isAdminUser && (
+            <a
+              href="/admin"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('/admin');
+              }}
+              className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:text-(color:--c-ink) py-1 ${
+                isAdmin ? 'text-(color:--c-ink) underline decoration-(color:--c-accent) decoration-2 underline-offset-8' : 'text-(color:--c-muted)'
+              }`}
+            >
+              Admin
+            </a>
+          )}
         </nav>
 
         {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
@@ -224,18 +227,20 @@ export function Navbar() {
               >
                 Profile
               </a>
-              <a
-                href="/admin"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNav('/admin');
-                }}
-                className={`rounded-xl px-3.5 py-2.5 text-sm font-medium ${
-                  isAdmin ? 'bg-(color:--c-accent)/15 text-(color:--c-ink)' : 'text-(color:--c-sub) hover:bg-(color:--c-ink)/[0.045]'
-                }`}
-              >
-                Admin
-              </a>
+              {isAdminUser && (
+                <a
+                  href="/admin"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('/admin');
+                  }}
+                  className={`rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                    isAdmin ? 'bg-(color:--c-accent)/15 text-(color:--c-ink)' : 'text-(color:--c-sub) hover:bg-(color:--c-ink)/[0.045]'
+                  }`}
+                >
+                  Admin
+                </a>
+              )}
             </nav>
           </motion.div>
         )}

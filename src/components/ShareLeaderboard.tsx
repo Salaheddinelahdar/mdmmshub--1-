@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Share2, X } from 'lucide-react';
+import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import type { RankedStudent } from '../types';
 import { useTheme } from '../lib/theme';
 
@@ -88,7 +88,9 @@ export function ShareLeaderboard({ top, seasonName, total }: { top: RankedStuden
   const [open, setOpen] = useState(false);
   const [img, setImg] = useState('');
   const [canShare, setCanShare] = useState(false);
+  const [note, setNote] = useState('');
   const { resolved } = useTheme();
+  const canCopy = typeof navigator !== 'undefined' && Boolean(navigator.clipboard?.write) && typeof ClipboardItem !== 'undefined';
 
   useEffect(() => {
     if (!open) return;
@@ -105,12 +107,27 @@ export function ShareLeaderboard({ top, seasonName, total }: { top: RankedStuden
 
   if (top.length === 0) return null;
 
+  const copyImage = async () => {
+    setNote('');
+    try {
+      const blob = await (await fetch(img)).blob();
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      setNote('Copied! Paste it in any chat or post.');
+    } catch {
+      setNote('Copy did not work in this browser. Use Download image instead.');
+    }
+  };
+
   const share = async () => {
+    setNote('');
     try {
       const f = await dataUrlToFile(img);
       await navigator.share({ files: [f], title: 'MDMMSspace top 3' });
-    } catch {
-      /* user cancelled */
+      setNote('Shared.');
+    } catch (e) {
+      if ((e as DOMException | undefined)?.name === 'AbortError') return; // user cancelled the share sheet
+      // This browser cannot share files (most desktops): fall back to copying the image
+      await copyImage();
     }
   };
 
@@ -134,10 +151,19 @@ export function ShareLeaderboard({ top, seasonName, total }: { top: RankedStuden
               </button>
             </div>
             {img ? <img src={img} alt="Top 3 leaderboard card" className="w-full rounded-lg border border-(color:--c-ink)/10" /> : <div className="h-64 rounded-lg bg-(color:--c-soft)" />}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {canShare && (
                 <button type="button" onClick={share} className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-(color:--c-accent) px-4 py-2.5 text-sm font-semibold text-white hover:bg-(color:--c-accent-d) cursor-pointer">
                   <Share2 className="h-4 w-4" aria-hidden="true" /> Share
+                </button>
+              )}
+              {canCopy && (
+                <button
+                  type="button"
+                  onClick={copyImage}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg border border-(color:--c-ink)/15 px-4 py-2.5 text-sm font-medium text-(color:--c-ink) hover:bg-(color:--c-soft) cursor-pointer"
+                >
+                  <Copy className="h-4 w-4" aria-hidden="true" /> Copy image
                 </button>
               )}
               <a
@@ -148,6 +174,16 @@ export function ShareLeaderboard({ top, seasonName, total }: { top: RankedStuden
                 <Download className="h-4 w-4" aria-hidden="true" /> Download image
               </a>
             </div>
+            <p aria-live="polite" className={`text-sm ${note.startsWith('Copied') || note === 'Shared.' ? 'text-emerald-700' : 'text-(color:--c-muted)'}`}>
+              {note ? (
+                <span className="inline-flex items-center gap-1.5">
+                  {(note.startsWith('Copied') || note === 'Shared.') && <Check className="h-4 w-4" aria-hidden="true" />}
+                  {note}
+                </span>
+              ) : (
+                ' '
+              )}
+            </p>
           </div>
         </div>
       )}

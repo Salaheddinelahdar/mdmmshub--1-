@@ -87,7 +87,8 @@ export function LeaderboardPage() {
           <ShareLeaderboard top={topThree} seasonName={activeSeason?.name ?? 'All time'} total={rankedStudents.length} />
         </div>
         <p className="text-sm text-(color:--c-muted)">
-          Marketing Digital Cohort · {rankedStudents.length} active students
+          Marketing Digital Cohort
+          {loading ? '' : ` · ${rankedStudents.length} active student${rankedStudents.length === 1 ? '' : 's'}`}
         </p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-(color:--c-ink) [text-wrap:balance]">
           Class Leaderboard

@@ -36,12 +36,14 @@ export function QuizPage() {
   const { session, navigate, seasons } = useApp();
   const uid = session?.uid;
   const [quizzes, setQuizzes] = useState<QuizMeta[]>([]);
+  const [quizzesLoaded, setQuizzesLoaded] = useState(false);
   const [attempts, setAttempts] = useState<Record<string, AttemptMeta>>({});
   const [now, setNow] = useState(Date.now());
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [running, setRunning] = useState<{ quizId: string; title: string; deadline: number; questions: QuizQuestionView[] } | null>(null);
+  const [confirming, setConfirming] = useState<{ kind: 'start'; quiz: QuizMeta } | { kind: 'submit' } | null>(null);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [done, setDone] = useState<{ points: number; score: number; total: number; quizId: string } | null>(null);
@@ -69,8 +71,9 @@ export function QuizPage() {
         });
         list.sort((a, b) => b.opensAt - a.opensAt);
         setQuizzes(list);
+        setQuizzesLoaded(true);
       },
-      () => {}
+      () => setQuizzesLoaded(true)
     );
     return unsub;
   }, []);
@@ -102,6 +105,7 @@ export function QuizPage() {
     setBusy(q.id);
     try {
       const r = await startQuiz(q, uid!);
+      if (r.questions.length === 0) throw new Error('This quiz has no questions yet. Tell your instructor.');
       setRunning({ quizId: q.id, title: q.title, deadline: r.deadlineMs, questions: r.questions });
       setIdx(0);
       setAnswers({});
@@ -161,6 +165,41 @@ export function QuizPage() {
     }
   };
 
+  const answeredCount = Object.keys(answers).length;
+  const confirmModal = confirming ? (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Please confirm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+    >
+      <div className="w-full max-w-sm rounded-xl border border-(color:--c-ink)/10 bg-(color:--c-surface) p-5 space-y-4">
+        <p className="text-sm text-(color:--c-ink)">
+          {confirming.kind === 'start'
+            ? `Start now? You get ${confirming.quiz.durationMin} minutes and only one attempt.`
+            : `You answered ${answeredCount} of ${running?.questions.length ?? 0}. Submit anyway? You cannot retry.`}
+        </p>
+        <div className="flex justify-end gap-2">
+          <button type="button" className={btn2} onClick={() => setConfirming(null)}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={btn}
+            onClick={() => {
+              const c = confirming;
+              setConfirming(null);
+              if (c.kind === 'start') void begin(c.quiz);
+              else void finish();
+            }}
+          >
+            {confirming.kind === 'start' ? 'Start quiz' : 'Submit'}
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   const shell = (children: React.ReactNode) => (
     <motion.main
       initial={{ opacity: 0, y: 12 }}
@@ -168,6 +207,7 @@ export function QuizPage() {
       className="mx-auto w-full max-w-2xl px-4 sm:px-6 py-8 sm:py-10 space-y-6"
     >
       {children}
+      {confirmModal}
     </motion.main>
   );
 
@@ -237,8 +277,8 @@ export function QuizPage() {
               className={btn}
               disabled={busy === 'submit'}
               onClick={() => {
-                if (answered < running.questions.length && !window.confirm(`You answered ${answered} of ${running.questions.length}. Submit anyway? You cannot retry.`)) return;
-                void finish();
+                if (answered < running.questions.length) setConfirming({ kind: 'submit' });
+                else void finish();
               }}
             >
               {busy === 'submit' ? 'Sending...' : 'Submit'}
@@ -330,7 +370,11 @@ export function QuizPage() {
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      {quizzes.length === 0 ? (
+      {!quizzesLoaded ? (
+        <section className={`${card} text-sm text-(color:--c-muted) text-center`} aria-busy="true">
+          Loading quiz...
+        </section>
+      ) : quizzes.length === 0 ? (
         <section className={`${card} text-sm text-(color:--c-muted) text-center`}>No quiz yet. Your instructor will publish the next one.</section>
       ) : (
         quizzes.map((q) => {
@@ -371,9 +415,7 @@ export function QuizPage() {
                   type="button"
                   className={btn}
                   disabled={busy === q.id}
-                  onClick={() => {
-                    if (window.confirm(`Start now? You get ${q.durationMin} minutes and only one attempt.`)) void begin(q);
-                  }}
+                  onClick={() => setConfirming({ kind: 'start', quiz: q })}
                 >
                   {busy === q.id ? 'Starting...' : 'Start quiz'}
                 </button>

@@ -1,0 +1,41 @@
+MDMMSspace v12 - bug fixes from the full admin/student test (27 Nov 2026)
+
+1. Quiz: "Start quiz" no longer uses the browser's built-in confirm popup
+   (it can hang the whole page in some browsers). Both quiz popups
+   (Start quiz, Submit with missing answers) are now small in-page dialogs.
+   Files: src/pages/QuizPage.tsx
+
+2. Quiz submit was impossible for everyone: a Firestore rules bug
+   (whole-number division before math.round) made the rules engine reject
+   every submit with "Not allowed". One-word fix in firestore.rules
+   (200 -> 200.0). IMPORTANT: republish Firestore rules when deploying v12,
+   before announcing the quiz.
+   Files: firestore.rules
+
+3. Quiz page no longer flashes "No quiz yet" while it is still loading.
+   It shows "Loading quiz..." until the data arrives.
+   Files: src/pages/QuizPage.tsx
+
+4. Homepage no longer flashes a wrong student count ("1 active students")
+   while loading; the count only appears once loaded, with correct
+   singular/plural.
+   Files: src/pages/LeaderboardPage.tsx
+
+5. Share top 3: the Share button now always gives visible feedback.
+   If the browser cannot share files (most desktops), the image is copied
+   to the clipboard instead and the dialog says "Copied! Paste it in any
+   chat or post." A Copy image button was added too.
+   Files: src/components/ShareLeaderboard.tsx
+
+6. The Admin link in the menu is now hidden unless the signed-in account
+   is an admin (desktop and mobile menu).
+   Files: src/components/Navbar.tsx
+
+7. Safety net: if any page ever crashes while rendering, the site now
+   shows a recoverable error box instead of a dead blank page.
+   Files: src/App.tsx
+
+Deploy: same as before - replace the files (keep .git), git add, commit,
+push, Render rebuilds. PLUS one extra step this time: publish the new
+firestore.rules in the Firebase console (Firestore > Rules), because the
+quiz submit fix lives in the rules.

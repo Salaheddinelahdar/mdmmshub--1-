@@ -19,6 +19,40 @@ import { QuizPage } from './pages/QuizPage';
 import { Footer } from './components/Footer';
 import { ThemeToggle } from './components/ThemeToggle';
 
+// If a page crashes while rendering, show a recoverable message instead of a dead blank app.
+class PageErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error('Page crashed:', error);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main className="flex-1 flex items-center justify-center px-4 py-10">
+          <section className="w-full max-w-[460px] rounded-xl border border-red-500/30 bg-red-500/10 p-6 space-y-3 text-center">
+            <h1 className="font-display text-2xl font-bold text-(color:--c-ink)">Something went wrong</h1>
+            <p className="text-sm text-(color:--c-sub)">This page hit an unexpected error. Reload the page to try again.</p>
+            <button
+              type="button"
+              onClick={() => window.location.assign('/')}
+              className="rounded-xl bg-(color:--c-accent) px-5 py-2.5 text-sm font-semibold text-white hover:bg-(color:--c-accent-d) cursor-pointer"
+            >
+              Back to leaderboard
+            </button>
+          </section>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function RouterView() {
   const { pathname } = useApp();
 
@@ -106,7 +140,9 @@ function Shell() {
       <div className="min-h-screen bg-(color:--c-page) text-(color:--c-ink2) flex flex-col">
         <Navbar />
         <div className="flex-1 flex flex-col">
-          <RouterView />
+          <PageErrorBoundary>
+            <RouterView />
+          </PageErrorBoundary>
         </div>
         <Footer />
       </div>

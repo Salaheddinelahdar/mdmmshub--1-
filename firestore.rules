@@ -351,7 +351,7 @@ service cloud.firestore {
             && request.time <= quizOf(resource.data.quizId).closesAt + duration.value(20, 's')
             && incoming().total == resource.data.qids.size()
             && incoming().score is int && incoming().score >= 0 && incoming().score <= incoming().total
-            && incoming().points == math.round(incoming().score * 200 / incoming().total)
+            && incoming().points == math.round(incoming().score * 200.0 / incoming().total)
             && incoming().answers is map && incoming().results is map
             && existsAfter(/databases/$(database)/documents/point_logs/$('quizlog_' + request.auth.uid + '_' + resource.data.quizId))
           )
