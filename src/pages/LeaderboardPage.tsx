@@ -86,14 +86,9 @@ export function LeaderboardPage() {
         <div className="sm:absolute sm:right-0 sm:top-0 pb-2 sm:pb-0">
           <ShareLeaderboard top={topThree} seasonName={activeSeason?.name ?? 'All time'} total={rankedStudents.length} />
         </div>
-        <p className="text-sm text-(color:--c-muted)">
-          Marketing Digital Cohort
-          {loading ? '' : ` · ${rankedStudents.length} active student${rankedStudents.length === 1 ? '' : 's'}`}
-        </p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-(color:--c-ink) [text-wrap:balance]">
           Class Leaderboard
         </h1>
-        <p className="text-base text-(color:--c-muted) max-w-xl pt-1">See who is earning points this week. Every point is logged by your instructor and visible to the class.</p>
       </section>
 
       <HowItWorks />

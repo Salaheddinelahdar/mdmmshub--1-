@@ -396,7 +396,7 @@ export function QuizPage() {
                   {upcoming ? 'Upcoming' : isOpen ? 'Open' : 'Closed'}
                 </span>
               </div>
-              <p className="text-sm text-(color:--c-sub) inline-flex items-center gap-1.5">
+              <p className="text-sm text-(color:--c-sub) flex items-center gap-1.5">
                 <ListChecks className="h-4 w-4" aria-hidden="true" /> {q.questionCount} questions, {q.durationMin} minutes
               </p>
               {a?.status === 'submitted' ? (

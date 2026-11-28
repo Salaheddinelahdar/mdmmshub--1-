@@ -59,7 +59,7 @@ const FAQ_ITEMS = [
   {
     id: 'reset',
     question: 'Do points reset each semester?',
-    answer: 'Yes. A new board starts each semester. The top 3 go to the Hall of Fame.',
+    answer: 'No. Your points keep adding up for the whole school year. They never reset, not after exams, not after the weekly quiz.',
   },
 ];
 
